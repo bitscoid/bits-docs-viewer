@@ -1,0 +1,91 @@
+{{define "home"}}<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b0d">
+<title>BITS Docs — Dashboard</title>
+{{template "basecss"}}
+<style>
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(130% 150% at 0% 0%,rgba(91,156,255,.18),transparent 55%),linear-gradient(155deg,#16171b,#0f1013);border:1px solid var(--line);border-radius:20px;padding:22px 24px;margin-bottom:18px}
+.hero h1{margin:0 0 4px}.hero .sub{margin:0}
+.split{margin-top:10px;width:100%}
+.split .bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:#19191c;border:1px solid var(--line)}
+.split .bar span{height:100%;transition:width .3s;min-width:0}
+.split .legend{display:flex;gap:16px 22px;flex-wrap:wrap;margin-top:10px;color:var(--muted);font-size:12px}
+.split .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.split .legend a{color:inherit;text-decoration:none;border-bottom:1px solid transparent}
+.split .legend a:hover{color:#9dbdff;border-bottom-color:#9dbdff52}
+.kpi a{color:inherit;text-decoration:none}
+.kpi a:hover{color:var(--accent)}
+/* kpi */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:0 0 16px}
+.kpi{position:relative;overflow:hidden;padding:16px 18px;background:linear-gradient(155deg,#141416,#101012);border:1px solid var(--line);border-radius:16px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.kpi:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.18);box-shadow:0 10px 30px #0006}
+.kpi .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:10px;background:#1b1c20;border:1px solid var(--line);color:#9dbdff}
+.kpi .ic svg{width:17px;height:17px}
+.kpi.folder .ic{color:#5b9cff}.kpi.size .ic{color:#fbbf24}.kpi.doc .ic{color:#2fbf71}.kpi.last .ic{color:#c084fc}
+.kpi .k{color:var(--muted);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;font-weight:700}
+.kpi .v{font-size:1.8rem;font-weight:750;letter-spacing:-.03em;margin-top:4px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .d{color:var(--muted);font-size:12px;margin-top:3px}
+.kpi .d.ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{color:var(--muted);padding:20px;text-align:center}
+/* folder cards (nav) */
+h2.cat{display:flex;align-items:center;gap:10px;margin:24px 0 12px;font-size:1.12rem;letter-spacing:-.02em}
+h2.cat .count{background:#19191c;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:11px;color:var(--muted);font-weight:600}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:start}
+.fcard{position:relative;display:flex;flex-direction:column;gap:12px;padding:18px 20px;background:linear-gradient(155deg,#141416,#101012);border:1px solid var(--line);border-radius:16px;transition:border-color .18s,box-shadow .18s,transform .18s}
+.fcard:hover{border-color:rgba(91,156,255,.4);box-shadow:0 10px 30px #0006;transform:translateY(-2px)}
+.fcard-link{position:absolute;inset:0;z-index:1;border-radius:16px}
+/* hanya link dokumen di atas overlay; konten lain statis sehingga klik
+   di mana pun pada kartu jatuh ke fcard-link → buka folder */
+.fcard{cursor:pointer}
+.fcard ul a{position:relative;z-index:2}
+.fcard .fhead{display:flex;align-items:center;gap:12px}
+.fcard .fhead h3{margin:0;font-size:1.02rem;letter-spacing:-.01em}
+.fcard .fhead .psub{margin:2px 0 0;color:var(--muted);font-size:12px}
+.fcard ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fcard li{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;min-width:0}
+.fcard li svg{width:13px;height:13px;flex:none;color:#5b6b85}
+.fcard li a{color:#c5c8d0;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fcard li a:hover{color:var(--accent)}
+.fcard .fmeta{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px}
+.fcard .fmeta svg{width:12px;height:12px;flex:none;color:#9dbdff}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}}
+@media(max-width:640px){.hero{padding:18px 16px}.kpis{gap:10px}.kpi{padding:14px}.kpi .v{font-size:1.55rem}.panel,.folderpanel{padding:14px}.ftop{flex-direction:column;align-items:stretch;gap:2px}.fmeta{white-space:normal}.track{height:8px}.fgrid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.kpi{transition:none}.kpi:hover{transform:none}.split .bar span{transition:none}}
+</style></head><body>
+{{template "nav" .}}
+<main class="wrap">
+
+<section class="hero">
+<div class="eyebrow">Dashboard</div>
+<h1>BITS Docs</h1>
+{{if .Stats.Split}}
+<div class="split" aria-label="Distribusi dokumen per folder">
+<div class="bar" aria-hidden="true">{{range .Stats.Split}}<span style="width:{{.Pct}}%;background:{{if .Mute}}#3a3d45{{else}}linear-gradient(90deg,hsl({{.Hue}} 72% 55%),hsl({{.Hue}} 72% 40%)){{end}}"></span>{{end}}</div>
+<div class="legend">{{range .Stats.Split}}<span><i style="background:{{if .Mute}}#3a3d45{{else}}hsl({{.Hue}} 72% 55%){{end}}"></i>{{if .Mute}}{{.Label}}{{else}}<a href="/f/{{.Label}}">{{.Label}}</a>{{end}}</span>{{end}}</div>
+</div>
+{{end}}
+</section>
+
+<div class="kpis">
+<div class="kpi doc"><div class="ic">{{svg "file"}}</div><div class="k">Total Dokumen</div><div class="v">{{.Stats.TotalDocs}}</div><div class="d">File markdown</div></div>
+<div class="kpi size"><div class="ic">{{svg "disk"}}</div><div class="k">Total Ukuran</div><div class="v">{{size .Stats.TotalSizeB}}</div><div class="d">dari {{.Stats.TotalFolders}} folder</div></div>
+<div class="kpi folder"><div class="ic">{{svg "folder"}}</div><div class="k">Total Folder</div><div class="v">{{.Stats.TotalFolders}}</div><div class="d">Seluruh folder aktif</div></div>
+<div class="kpi last">{{if ne .Stats.LastFolder ""}}<div class="ic">{{svg "clock"}}</div><div class="k">Terakhir Diperbarui</div><div class="v">{{nudate .Stats.LastDate}}</div><div class="d ellip"><a href="/f/{{.Stats.LastFolder}}">{{.Stats.LastFolder}}</a></div></div>{{else}}<div class="ic">{{svg "clock"}}</div><div class="k">Terakhir Diperbarui</div><div class="v">—</div><div class="d">Belum ada dokumen</div></div>{{end}}
+</div>
+
+{{if .Folders}}
+<h2 class="cat">Folder <span class="count">{{len .Folders}}</span></h2>
+<section class="fgrid">{{range .Folders}}{{with $f := .}}
+<div class="fcard">
+<a class="fcard-link" href="/f/{{$f.Slug}}" aria-label="Buka folder {{$f.Name}}"></a>
+<div class="fhead"><span class="picon">{{svg "folder"}}</span><div><h3>{{$f.Name}}</h3><p class="psub">{{$f.Count}} dokumen</p></div></div>
+<ul>{{range $f.Docs}}<li>{{svg "file"}}<a href="/f/{{$f.Slug}}/{{.Slug}}">{{.Title}}</a></li>{{end}}</ul>
+<div class="fmeta">{{svg "clock"}}<span class="dtx">{{itime $f.Latest}}</span><i class="dtsep" aria-hidden="true"></i>{{svg "calendar"}}<span class="dtx">{{idate $f.Latest}}</span></div>
+</div>
+{{end}}{{end}}</section>
+{{else}}<div class="empty">Belum ada folder dokumen di DOCS_DIR. Tambahkan subfolder berisi file <code>.md</code>.</div>{{end}}
+{{if .Pages}}<div class="pager">{{range .Pages}}{{if .Current}}<span class="pill pager-cur" aria-current="page">{{.Text}}</span>{{else}}<a class="pill" href="{{.Href}}">{{.Text}}</a>{{end}}{{end}}</div>{{end}}
+{{template "footer" .}}
+</main>
+</body></html>{{end}}

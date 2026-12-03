@@ -1,0 +1,70 @@
+{{define "folder"}}<!doctype html><html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b0d">
+<title>{{.Folder.Name}} — BITS Docs</title>
+{{template "basecss"}}
+<style>
+.cfolder{padding:14px 18px;margin-bottom:14px}
+.crow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.crow .picon{width:42px;height:42px;border-radius:12px;background:linear-gradient(155deg,rgba(91,156,255,.14),rgba(91,156,255,.04));border:1px solid rgba(91,156,255,.3);color:#9dbdff}
+.crow .picon svg{width:20px;height:20px}
+.crow h1{margin:0;font-size:1.22rem;letter-spacing:-.02em;line-height:1.2}
+.chead{min-width:0}
+.cdate{margin:3px 0 0;display:flex;align-items:center;gap:5px;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cdate svg{width:12px;height:12px;flex:none;color:#9dbdff}
+.crow .search{margin-left:auto;max-width:320px;flex:1 1 220px}
+.search{position:relative}
+.search{position:relative;max-width:520px}
+.search>svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted);pointer-events:none}
+.search input{width:100%;padding:11px 14px 11px 38px;border-radius:11px;border:1px solid var(--line);background:#141416;color:var(--text);font:inherit;font-size:.92rem;transition:border-color .15s,box-shadow .15s}
+.search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,156,255,.18)}
+h2.cat{display:flex;align-items:center;gap:10px;margin:22px 0 12px;font-size:1.12rem;letter-spacing:-.02em}
+h2.cat .count{background:#19191c;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:11px;color:var(--muted);font-weight:600}
+.dlist{display:flex;flex-direction:column;gap:8px}
+.drow{display:flex;align-items:center;gap:12px;padding:13px 16px;background:linear-gradient(155deg,#141416,#101012);border:1px solid var(--line);border-radius:13px;text-decoration:none;color:inherit;transition:border-color .18s,box-shadow .18s}
+.drow:hover{border-color:rgba(91,156,255,.4);box-shadow:0 6px 20px #0006}
+.drow .dicon{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#1b1c20;border:1px solid var(--line);color:#9dbdff}
+.drow .dicon svg{width:16px;height:16px}
+.drow .dbody{flex:1 1 auto;min-width:0}
+.drow .dbody h3{margin:0;font-size:.95rem;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow:hover .dbody h3{color:var(--accent)}
+.drow .dbody p{margin:2px 0 0;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow .dmeta{flex:none;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.drow .dmeta .dsize{display:block}
+.drow .dmeta .ddate{display:inline-flex;align-items:center;gap:4px}
+.drow .dmeta .ddate svg{width:12px;height:12px;flex:none;color:#9dbdff}
+.drow .dgo{flex:none;color:#5b6b85}
+.drow .dgo svg{width:15px;height:15px}
+.empty{color:var(--muted);padding:28px;text-align:center;background:#111113;border:1px dashed rgba(255,255,255,.14);border-radius:12px}
+@media(max-width:600px){.drow .dmeta{display:none}.crow .search{margin-left:0;max-width:none;flex:1 1 100%}}
+</style></head><body>
+{{template "nav" .}}
+<main class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">{{svg "home"}}<span class="dtx">Beranda</span></a><span class="sep">/</span><span class="dtx">{{.Folder.Name}}</span></nav>
+<section class="panel folderpanel cfolder">
+<div class="crow">
+<span class="picon">{{svg "folder"}}</span>
+<div class="chead">
+<h1>{{.Folder.Name}}</h1>
+<p class="cdate">{{svg "clock"}}<span class="dtx">{{itime .Folder.Latest}}</span><i class="dtsep" aria-hidden="true"></i>{{svg "calendar"}}<span class="dtx">{{idate .Folder.Latest}}</span></p>
+</div>
+<form class="search" method="get" action="{{.Base}}">
+{{svg "search"}}<input type="search" name="q" value="{{.Query}}" placeholder="Cari..." aria-label="Cari dokumen">
+</form>
+</div>
+</section>
+{{if .Docs}}
+<h2 class="cat">Dokumen <span class="count">{{len .Docs}}</span></h2>
+<section class="dlist">{{range .Docs}}
+<a class="drow" href="/f/{{$.Folder.Slug}}/{{.Slug}}">
+<span class="dicon">{{svg "file"}}</span>
+<div class="dbody"><h3>{{.Title}}</h3><p>{{.Slug}}.md</p></div>
+<div class="dmeta"><span class="dsize">{{size .Size}}</span><span class="ddate">{{svg "clock"}}<span class="dtx">{{itime .Mod}}</span><i class="dtsep" aria-hidden="true"></i>{{svg "calendar"}}<span class="dtx">{{idate .Mod}}</span></span></div>
+<span class="dgo">{{svg "arrow"}}</span>
+</a>
+{{end}}</section>
+{{else}}<div class="empty">Tidak ada dokumen{{if .Query}} untuk pencarian "{{.Query}}"{{end}}</div>{{end}}
+{{if .Pages}}<div class="pager">{{range .Pages}}{{if .Current}}<span class="pill pager-cur" aria-current="page">{{.Text}}</span>{{else}}<a class="pill" href="{{.Href}}">{{.Text}}</a>{{end}}{{end}}</div>{{end}}
+{{template "footer" .}}
+</main>
+</body></html>{{end}}
