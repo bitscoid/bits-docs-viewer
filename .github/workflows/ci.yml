@@ -25,7 +25,7 @@ jobs:
       # Versi Go diambil dari go.mod (direktif `go`), supaya CI memakai
       # versi yang sama dengan build lokal. Tidak di-hardcode di sini.
       - name: Set up Go (versi dari go.mod)
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
           cache: true
