@@ -91,8 +91,9 @@ heading TOC, dan input bermusuhan (fence tak tutup, tabel cacat).
 
 Unit systemd: `deploy/bits-docs-viewer.service` (user `bits-srv`, hardening
 `ProtectSystem=strict`, `ProtectHome=read-only`, allowlist keluarga AF).
-`ExecStart` menunjuk penunjuk stabil `releases/current`, jadi rilis dan rollback
-hanya memindahkan symlink:
+`ExecStart` menunjuk path stabil `bits-docs-viewer` (symlink ke
+`releases/current/bits-docs-viewer`), jadi rilis dan rollback hanya memindahkan
+symlink — unit systemd tidak perlu diubah:
 
 ```bash
 make release                     # build dari tree bersih -> releases/<commit>/

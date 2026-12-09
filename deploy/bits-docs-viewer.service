@@ -1,9 +1,3 @@
-# BITS Docs Viewer — unit systemd.
-#
-# ExecStart menunjuk penunjuk stabil `releases/current`, jadi:
-#   - rilis baru : ./deploy/release.sh   (lalu systemctl restart bits-docs-viewer)
-#   - rollback   : ./deploy/rollback.sh <commit-pendek>
-# Detail: deploy/README.md
 [Unit]
 Description=BITS Docs Viewer
 After=network.target
@@ -12,7 +6,7 @@ After=network.target
 Type=simple
 User=bits-srv
 Group=bits-srv
-ExecStart=/root/Apps/bits-docs-viewer/releases/current/bits-docs-viewer
+ExecStart=/root/Apps/bits-docs-viewer/bits-docs-viewer
 WorkingDirectory=/root/Apps/bits-docs-viewer
 Environment=PORT=2222
 Environment=BIND=0.0.0.0

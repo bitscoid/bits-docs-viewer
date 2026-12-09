@@ -29,6 +29,9 @@ fi
 echo "==> rollback: releases/current -> $target"
 ln -sfn "$target" releases/.current.new
 mv -Tf releases/.current.new releases/current
+# Pastikan penunjuk stabil yang dieksekusi unit systemd ada.
+[ -L "$APP" ] || ln -sfn "releases/current/$APP" "$APP"
+echo "==> ExecStart menjalankan: $(readlink -f "$APP")"
 
 echo "==> restart $APP"
 systemctl restart "$APP"

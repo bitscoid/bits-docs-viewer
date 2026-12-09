@@ -1,14 +1,23 @@
 # Deploy & rollback — bits-docs-viewer
 
 Ringkas: service `bits-docs-viewer.service` (user `bits-srv`, port 2222) menjalankan
-`/root/Apps/bits-docs-viewer/releases/current/bits-docs-viewer`. `releases/current`
-adalah symlink ke satu direktori rilis bernomor `releases/<commit-pendek>/`, jadi
-rilis = pindah symlink, rollback = pindah symlink balik + restart.
+`/root/Apps/bits-docs-viewer/bits-docs-viewer`, yang merupakan **symlink** ke
+`releases/current/bits-docs-viewer`; `releases/current` sendiri symlink ke satu
+direktori rilis bernomor `releases/<commit-pendek>/`. Rilis = pindah symlink,
+rollback = pindah symlink balik + restart — file unit di `/etc/systemd/system`
+**tidak perlu diubah**.
+
+```
+ExecStart=/root/Apps/bits-docs-viewer/bits-docs-viewer
+  -> /root/Apps/bits-docs-viewer/releases/current/bits-docs-viewer
+  -> /root/Apps/bits-docs-viewer/releases/<commit>/bits-docs-viewer
+```
 
 ## Bentuk direktori
 
 ```
 /root/Apps/bits-docs-viewer/
+  bits-docs-viewer -> releases/current/bits-docs-viewer   # penunjuk stabil ExecStart
   releases/
     0c039a6/                 # satu rilis = satu commit, dibangun dari tree bersih
       bits-docs-viewer       # binary (0755)
@@ -17,7 +26,7 @@ rilis = pindah symlink, rollback = pindah symlink balik + restart.
   deploy/
     release.sh               # build + rilis bernomor
     rollback.sh              # rollback satu perintah
-    bits-docs-viewer.service # unit systemd (ExecStart -> releases/current)
+    bits-docs-viewer.service # unit systemd (identik dengan yang terpasang)
 ```
 
 `releases/` di-gitignore: isinya artefak mesin, bukan sumber. Retensi: **3 rilis

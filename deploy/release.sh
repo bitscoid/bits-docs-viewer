@@ -64,6 +64,15 @@ chmod 0644 "$out/VERSION"
 ln -sfn "$short" releases/.current.new
 mv -Tf releases/.current.new releases/current
 
+# Penunjuk stabil yang dieksekusi unit systemd:
+#   /root/Apps/$APP/$APP -> releases/current/$APP
+# ExecStart di unit tidak perlu diubah saat rilis/rollback.
+if [ -e "$APP" ] && [ ! -L "$APP" ]; then
+	printf 'TOLAK: %s ada sebagai file biasa (binary lama). Pindahkan ke releases/archive-* dulu.\n' "$APP" >&2
+	exit 1
+fi
+ln -sfn "releases/current/$APP" "$APP"
+
 # Retensi: sisakan $KEEP rilis bernomor terbaru. Symlink `current` dan direktori
 # arsip non-hash (mis. archive-*) tidak pernah dihapus.
 mapfile -t rels < <(find releases -mindepth 1 -maxdepth 1 -type d \
