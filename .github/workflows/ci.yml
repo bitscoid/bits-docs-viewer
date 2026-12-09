@@ -20,15 +20,18 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Versi Go diambil dari go.mod (direktif `go`), supaya CI memakai
       # versi yang sama dengan build lokal. Tidak di-hardcode di sini.
       - name: Set up Go (versi dari go.mod)
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
+          # Versi dibaca dari direktif `go` di go.mod, bukan di-hardcode.
+          # cache dimatikan: repo ini stdlib-only (tanpa go.sum) sehingga
+          # tidak ada modul yang perlu di-cache — dulu memunculkan warning
+          # "Restore cache failed: Dependencies file is not found".
           go-version-file: go.mod
-          cache: true
 
       - name: Format check (gofmt)
         run: |
@@ -59,7 +62,7 @@ jobs:
           go tool cover -func=coverage.out | tail -n 1
 
       - name: Upload coverage profile
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-${{ github.sha }}
           path: coverage.out
