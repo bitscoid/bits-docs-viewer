@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Format, Vet, Build, Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Versi Go diambil dari go.mod (direktif `go`), supaya CI memakai
+      # versi yang sama dengan build lokal. Tidak di-hardcode di sini.
+      - name: Set up Go (versi dari go.mod)
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Format check (gofmt)
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "::error::Berkas berikut belum diformat dengan gofmt — jalankan 'gofmt -w .':"
+            echo "$unformatted"
+            exit 1
+          fi
+          echo "gofmt: bersih"
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build ./...
+
+      - name: Test
+        run: go test ./...
+
+      # Baseline cakupan: dicetak, BELUM dipasang ambang gagal.
+      - name: Coverage (baseline, tanpa ambang gagal)
+        run: |
+          go test -coverprofile=coverage.out ./...
+          echo "--- cakupan per paket ---"
+          go test -cover ./... | sort
+          echo "--- total ---"
+          go tool cover -func=coverage.out | tail -n 1
+
+      - name: Upload coverage profile
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ github.sha }}
+          path: coverage.out
+          if-no-files-found: error

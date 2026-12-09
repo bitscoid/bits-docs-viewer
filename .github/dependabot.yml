@@ -1,0 +1,25 @@
+# Dependabot: pembaruan dependensi otomatis untuk repo ini.
+# - gomod          : modul Go (repo ini stdlib-only, jadi biasanya kosong —
+#                    tetap diaktifkan supaya aman kalau nanti ada dependensi).
+# - github-actions : action yang dipakai di .github/workflows/ (checkout,
+#                    setup-go, upload-artifact) ikut naik versi otomatis.
+version: 2
+
+updates:
+  - package-ecosystem: "gomod"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
