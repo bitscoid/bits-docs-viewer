@@ -1,11 +1,12 @@
 BIN   := bits-docs-viewer
-PREFIX:=/root/Apps/$(BIN)
+DIR   := /root/Apps/$(BIN)
 
-.PHONY: build test vet install uninstall restart dev
+.PHONY: build test vet fmt check release rollback restart status install-unit uninstall
 
+# Build lokal untuk pengujian — TIDAK menyentuh rilis yang sedang dilayani.
 build:
 	mkdir -p .build
-	go build -o .build/$(BIN) ./cmd/$(BIN)
+	CGO_ENABLED=0 go build -trimpath -o .build/$(BIN) ./cmd/$(BIN)
 
 test:
 	go test ./...
@@ -13,24 +14,36 @@ test:
 vet:
 	go vet ./...
 
-install: build
-	install -m 0755 .build/$(BIN) $(PREFIX)/$(BIN)
+fmt:
+	gofmt -l .
+
+check: vet test
+
+# Rilis bernomor: menolak build kalau tree kotor, menyimpan releases/<commit>/
+# + VERSION, lalu memindah releases/current ke rilis itu.
+release:
+	./deploy/release.sh
+
+# Rollback satu perintah: make rollback R=<commit-pendek>
+rollback:
+	./deploy/rollback.sh "$(R)"
+
+# Pasang/segarkan unit systemd dari repo (ExecStart -> releases/current).
+install-unit:
 	install -m 0644 deploy/$(BIN).service /etc/systemd/system/$(BIN).service
 	systemctl daemon-reload
 	systemctl enable $(BIN)
-	# enable --now tidak restart unit yang sudah aktif; restart selalu jalani binary baru
-	systemctl restart $(BIN)
 
 restart:
 	systemctl restart $(BIN)
 
-# build + copy + restart cepat untuk preview perubahan (tanpa re-install unit)
-dev: build
-	install -m 0755 .build/$(BIN) $(PREFIX)/$(BIN)
-	systemctl restart $(BIN)
+status:
+	systemctl status --no-pager $(BIN) || true
+	@echo "--- rilis aktif ---"
+	@cat $(DIR)/releases/current/VERSION 2>/dev/null || \
+		echo "belum ada releases/current (jalankan 'make release')"
 
 uninstall:
 	systemctl disable --now $(BIN) || true
 	rm -f /etc/systemd/system/$(BIN).service
-	rm -f $(PREFIX)/$(BIN)
 	systemctl daemon-reload

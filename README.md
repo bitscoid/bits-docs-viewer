@@ -62,18 +62,18 @@ siap dijalankan sebagai service systemd di port `2222`.
 ## 🚀 Quick start
 
 ```bash
-# build + copy binary + restart service (preview cepat, tanpa re-install unit)
-make dev
+# rilis bernomor dari tree bersih + pindah releases/current + restart
+make release && sudo make restart
 
-# build + install binary + pasang unit systemd + enable + start
-make install
+# pasang/segarkan unit systemd (ExecStart -> releases/current)
+sudo make install-unit
 ```
 
 Tanpa systemd:
 
 ```bash
 make build
-DOCS_DIR=/root/Docs PORT=2222 ./bits-docs-viewer
+DOCS_DIR=/root/Docs PORT=2222 ./.build/bits-docs-viewer
 # buka http://<host>:2222
 ```
 
@@ -91,7 +91,17 @@ heading TOC, dan input bermusuhan (fence tak tutup, tabel cacat).
 
 Unit systemd: `deploy/bits-docs-viewer.service` (user `bits-srv`, hardening
 `ProtectSystem=strict`, `ProtectHome=read-only`, allowlist keluarga AF).
-Pasang dengan `make install`.
+`ExecStart` menunjuk penunjuk stabil `releases/current`, jadi rilis dan rollback
+hanya memindahkan symlink:
+
+```bash
+make release                     # build dari tree bersih -> releases/<commit>/
+sudo make install-unit           # pasang/segarkan unit
+sudo make restart
+sudo make rollback R=<commit>    # rollback satu perintah
+```
+
+Prosedur lengkap, provenance, dan hash binary aktif: [`deploy/README.md`](deploy/README.md).
 
 ### Firewall (nftables)
 
