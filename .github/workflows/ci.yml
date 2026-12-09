@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Versi Go diambil dari go.mod (direktif `go`), supaya CI memakai
       # versi yang sama dengan build lokal. Tidak di-hardcode di sini.
