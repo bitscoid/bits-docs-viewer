@@ -1,2 +1,6 @@
+# binary build lokal di root repo (jangan pernah commit artefak)
+/bits-docs-viewer
 .build/
-bits-docs-viewer
+
+# rilis bernomor (binary + VERSION) — artefak mesin, bukan sumber
+/releases/
